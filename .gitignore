@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+*.db
+*.sqlite3
+private_uploads/
+.DS_Store
+.idea/
+.vscode/settings.json
+login.txt

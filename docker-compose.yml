@@ -1,0 +1,41 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: aurora_finance
+      MYSQL_USER: finance_user
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:-local_demo_password_change_me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_root_password_change_me}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: development
+      SECRET_KEY: ${SECRET_KEY:-development-only-change-this-secret}
+      DATABASE_URL: mysql+pymysql://finance_user:${MYSQL_APP_PASSWORD:-local_demo_password_change_me}@db:3306/aurora_finance?charset=utf8mb4
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
+      AI_ENABLED: ${AI_ENABLED:-true}
+      UPLOAD_DIR: /app/private_uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - receipt_data:/app/private_uploads
+volumes:
+  mysql_data:
+  receipt_data:
