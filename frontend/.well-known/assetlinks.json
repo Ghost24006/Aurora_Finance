@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.onrender.aurora_finance.twa",
+        "sha256_cert_fingerprints": ["04:8F:F8:D2:D5:74:31:36:A3:12:F8:D0:A7:63:69:FC:B4:C1:C9:EC:3F:E3:BD:61:56:31:AC:79:C9:94:80:21"]
+      }
+    }]

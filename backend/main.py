@@ -58,3 +58,6 @@ def manifest():return FileResponse(FRONTEND/'manifest.json')
 
 @app.get('/sw.js',include_in_schema=False)
 def sw():return FileResponse(FRONTEND/'sw.js')
+
+@app.get('/.well-known/assetlinks.json',include_in_schema=False)
+def assetlinks():return FileResponse(FRONTEND/'.well-known/assetlinks.json')
