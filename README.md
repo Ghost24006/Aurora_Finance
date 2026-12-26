@@ -1,5 +1,9 @@
 # ✦ Aurora Finance: Personal Finance Management App
 
+### 🌐 [Open Live Web App](https://aurora-finance.onrender.com)  |  📱 [Download Android App (APK v1.0.0)](https://github.com/Ghost24006/Aurora_Finance/releases/download/v1.0.0/Aurora.apk)
+
+
+
 A working, local-first personal finance application for the **Software Engineering Lab** project. Built from the **Personal Finance Management App SRS v3.0**, including the six required modules and the Figma-inspired UI screenshots embedded in the supplied merged PDF (pages 16–19). All app financial numbers come from the database, not fixed UI placeholders.
 
 **Open the project in VS Code and visit `http://127.0.0.1:8000`.** Desktop and mobile layouts are included, with a deep-navy/purple/neon-green theme matching the Aurora Finance reference.
