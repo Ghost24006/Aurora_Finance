@@ -20,9 +20,11 @@ from .security import check_csrf
 @asynccontextmanager
 async def lifespan(app):
     Base.metadata.create_all(bind=engine)
-    from .seed import seed_categories
-    with SessionLocal() as db:seed_categories(db)
+    from .seed import seed_demo
+    with SessionLocal() as db:
+        seed_demo(db)
     yield
+
 
 app=FastAPI(title='Aurora Finance | Personal Finance Management App',version='1.0.0',lifespan=lifespan)
 @app.middleware('http')
