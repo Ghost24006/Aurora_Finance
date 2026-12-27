@@ -45,6 +45,8 @@ for router in (auth_router,ledger_router,planning_router,ai_router):app.include_
 
 FRONTEND=ROOT/'frontend'
 app.mount('/css',StaticFiles(directory=FRONTEND/'css'),name='css')
+app.mount('/.well-known', StaticFiles(directory=FRONTEND/'.well-known'), name='well-known')
+
 app.mount('/js',StaticFiles(directory=FRONTEND/'js'),name='js')
 app.mount('/assets',StaticFiles(directory=FRONTEND/'assets'),name='assets')
 
