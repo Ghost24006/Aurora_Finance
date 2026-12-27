@@ -10,15 +10,15 @@ All private endpoints require browser same-origin signed session. Unsafe request
 | Profile | `GET/PUT /profile` | Persona and income details |
 | Categories | `GET/POST /categories`; `DELETE /categories/{id}` | Shared defaults + user-owned custom categories |
 | Dashboard | `GET /dashboard/summary` | Month totals, wallet balance, spending, forecast, budget |
-| Ledger | `GET/POST /transactions`; `GET/PUT/DELETE /transactions/{id}` | Filterable and paginated ledger |
+| Ledger | `GET/POST /transactions`; `GET /transactions/export`; `GET/PUT/DELETE /transactions/{id}` | Filterable, paginated ledger & CSV export |
 | Receipts | `POST/GET /transactions/{id}/receipt` | Private receipt upload/download; PNG/JPEG/WebP, max 5 MB |
-| Budgets | `GET/PUT /budgets` | Current/monthly budget and per-category limits |
+| Budgets | `GET/PUT /budgets` | Current/monthly budget, per-category limits & actuals |
 | Scheduling | `GET/POST /recurring-expenses`; `PUT/DELETE /recurring-expenses/{id}` | Future bill rules |
 | Forecast | `GET /forecasts`; `POST /forecasts/regenerate` | Daily estimates and month-end projection |
-| Calendar | `GET /calendar?month=YYYY-MM` | Daily income/outflow and future bill occurrences |
-| Wealth | `GET/POST /allocations`; `GET /allocations/summary` | Charity/donation/investment records |
-| Challenges | `GET/POST /challenges`; `GET /challenges/{id}/progress`; `GET /milestones` | No-spend tracking and badges |
-| AI | `GET /ai/status`, `/ai/sessions`, `/ai/sessions/{id}/messages`; `POST /ai/sessions/{id}/messages`, `/ai/budget-audit` | Ollama generation, fallback, history |
+| Calendar | `GET /calendar?month=YYYY-MM` | Daily income/outflow, day items and future bill occurrences |
+| Wealth | `GET/POST /allocations`; `DELETE /allocations/{id}`; `GET /allocations/summary` | Charity/donation/investment records & refund-on-delete |
+| Challenges | `GET/POST /challenges`; `POST /challenges/{id}/end`; `GET /challenges/{id}/progress`; `GET /milestones` | No-spend tracking, voluntary end and badges |
+| AI | `GET /ai/status`, `/ai/sessions`, `/ai/sessions/{id}/messages`; `POST /ai/sessions/{id}/messages`, `/ai/budget-audit`; `DELETE /ai/sessions/{id}` | Ollama generation, conversational greetings, fallback, history |
 | Notifications | `GET /notifications`; `POST /notifications/read` | Private in-app events |
 
 ## Transaction creation example

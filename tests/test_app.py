@@ -112,3 +112,53 @@ def test_ai_scope_offtopic_and_fallback(client,register,monkeypatch):
     h2=register('other@example.com')
     assert client.get(f'{PREFIX}/ai/sessions/{sid}/messages').status_code==404
     assert client.post(f'{PREFIX}/ai/sessions/{sid}/messages',headers=h2,json={'message':'How is my budget?'}).status_code==404
+
+
+def test_ai_conversational_greetings_and_strict_offtopic(client,register,monkeypatch):
+    from backend import ai
+    monkeypatch.setattr(ai,'AI_ENABLED',False)
+    h=register();tx(client,h,'inflow','2500')
+    sid='conv-session-0001'
+    for msg in ('hey','Hello!','Good morning Aurora','how are you?','what can you do?','thanks','bye'):
+        res=client.post(f'{PREFIX}/ai/sessions/{sid}/messages',headers=h,json={'message':msg})
+        assert res.status_code==200,res.text
+        assert res.json()['mode']=='conversational',f'Expected conversational for {msg!r}, got {res.json()}'
+        assert len(res.json()['reply'])>15
+    for bad in ('hey tell me a joke','hello write python code','what is the weather today','who won the cricket match?','what is the capital of France?'):
+        res=client.post(f'{PREFIX}/ai/sessions/{sid}/messages',headers=h,json={'message':bad})
+        assert res.status_code==200
+        assert res.json()['mode']=='blocked',f'Expected blocked for {bad!r}, got {res.json()}'
+    fin=client.post(f'{PREFIX}/ai/sessions/{sid}/messages',headers=h,json={'message':'hey how is my budget?'})
+    assert fin.status_code==200
+    assert fin.json()['mode']=='deterministic-fallback'
+    assert '₹2,500.00' in fin.json()['reply']
+    assert client.delete(f'{PREFIX}/ai/sessions/{sid}',headers=h).status_code==200
+    assert client.get(f'{PREFIX}/ai/sessions/{sid}/messages').status_code==404
+
+
+def test_csv_export_allocation_refund_and_challenge_end(client,register):
+    h=register()
+    tx(client,h,'inflow','3000')
+    exp=cats(client,'expense')
+    tx(client,h,'outflow','450',exp)
+    csv_res=client.get(f'{PREFIX}/transactions/export')
+    assert csv_res.status_code==200
+    assert 'text/csv' in csv_res.headers['content-type']
+    assert '450.00' in csv_res.text
+
+    al=client.post(f'{PREFIX}/allocations',headers=h,json={'type':'investment','amount':'500','platform_instrument':'Index Fund'})
+    assert al.status_code==200
+    assert balance(client)==2050
+    aid=al.json()['allocation_id']
+    assert client.delete(f'{PREFIX}/allocations/{aid}',headers=h).status_code==200
+    assert balance(client)==2550
+
+    exp_list=[v['category_id'] for v in client.get(PREFIX+'/categories').json() if v['type']=='expense']
+    ch=client.post(f'{PREFIX}/challenges',headers=h,json={'duration':7,'category_ids':[exp_list[1]],'start_date':str(date.today())})
+    assert ch.status_code==200
+    cid=ch.json()['challenge_id']
+    assert client.post(f'{PREFIX}/challenges/{cid}/end',headers=h).status_code==200
+    assert client.get(f'{PREFIX}/challenges').json()[0]['status']=='ended'
+
+    cal=client.get(f'{PREFIX}/calendar').json()
+    assert any(len(d.get('items',[]))>0 for d in cal['days'])
